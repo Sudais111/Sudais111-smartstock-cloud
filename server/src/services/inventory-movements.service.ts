@@ -1,4 +1,4 @@
-﻿// src/services/inventory-movements.service.ts
+// src/services/inventory-movements.service.ts
 //
 // Inventory movements use a PostgreSQL transaction: insert the movement log
 // AND update products.stock_quantity atomically.
@@ -74,7 +74,7 @@ export async function createMovement(
       throw new ProductNotFoundError("Product not found");
     }
 
-    const currentStock = productResult.rows[0].stock_quantity;
+    const currentStock = productResult.rows[0]!.stock_quantity;
     let recordedQuantity: number;
     let newStock: number;
 
@@ -124,7 +124,7 @@ export async function createMovement(
     );
 
     await client.query("COMMIT");
-    return insertResult.rows[0];
+    return insertResult.rows[0]!;
   } catch (err) {
     await client.query("ROLLBACK").catch(() => {});
     throw err;

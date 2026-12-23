@@ -1,4 +1,4 @@
-﻿// src/services/suppliers.service.ts
+// src/services/suppliers.service.ts
 //
 // SQL + business logic for the suppliers table.
 
@@ -51,7 +51,7 @@ export async function createSupplier(input: NewSupplierInput): Promise<Supplier>
       input.address ?? null,
     ]
   );
-  return result.rows[0];
+  return result.rows[0]!;
 }
 
 export type UpdateSupplierInput = {

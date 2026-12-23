@@ -1,28 +1,38 @@
-﻿// src/config/db.ts
+// src/config/db.ts
 //
 // Creates a single PostgreSQL connection pool that the whole backend shares.
-// Reads credentials from environment variables (loaded from .env by server.ts).
+// Uses DATABASE_URL with TLS for Neon/Render, or PG* variables locally/in Docker Compose.
 
 import { Pool } from "pg";
 
-if (!process.env.PGDATABASE) {
+const databaseUrl = process.env.DATABASE_URL?.trim();
+
+if (!databaseUrl && !process.env.PGDATABASE) {
   throw new Error(
-    "PGDATABASE is not set. Did you create server/.env from server/.env.example?"
+    "Neither DATABASE_URL nor PGDATABASE is set. Configure server/.env or cloud environment variables."
   );
 }
 
-export const pool = new Pool({
-  host: process.env.PGHOST ?? "localhost",
-  port: Number(process.env.PGPORT ?? 5432),
-  user: process.env.PGUSER,
-  password: process.env.PGPASSWORD,
-  database: process.env.PGDATABASE,
-  max: 10,
-  connectionTimeoutMillis: 5000,
-  idleTimeoutMillis: 30000,
-});
+export const pool = databaseUrl
+  ? new Pool({
+      connectionString: databaseUrl,
+      ssl: { rejectUnauthorized: true },
+      max: 10,
+      connectionTimeoutMillis: 15000,
+      idleTimeoutMillis: 30000,
+    })
+  : new Pool({
+      host: process.env.PGHOST ?? "localhost",
+      port: Number(process.env.PGPORT ?? 5432),
+      user: process.env.PGUSER,
+      password: process.env.PGPASSWORD,
+      database: process.env.PGDATABASE,
+      max: 10,
+      connectionTimeoutMillis: 5000,
+      idleTimeoutMillis: 30000,
+    });
 
 export async function testConnection(): Promise<void> {
   const result = await pool.query<{ now: Date }>("SELECT NOW() AS now");
-  console.log("PostgreSQL connected. Server time: " + result.rows[0].now);
+  console.log("PostgreSQL connected. Server time: " + (result.rows[0]?.now ?? 'unknown'));
 }

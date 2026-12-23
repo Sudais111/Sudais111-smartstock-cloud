@@ -1,4 +1,4 @@
-﻿// src/services/customers.service.ts
+// src/services/customers.service.ts
 //
 // SQL + business logic for the customers table.
 
@@ -51,7 +51,7 @@ export async function createCustomer(input: NewCustomerInput): Promise<Customer>
       input.address ?? null,
     ]
   );
-  return result.rows[0];
+  return result.rows[0]!;
 }
 
 export type UpdateCustomerInput = {

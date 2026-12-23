@@ -1,4 +1,4 @@
-﻿// src/services/products.service.ts
+// src/services/products.service.ts
 //
 // SQL + business logic for the products table.
 // No HTTP here. No req/res. Just data in / data out.
@@ -69,7 +69,7 @@ export async function createProduct(input: NewProductInput): Promise<Product> {
       input.reorder_level ?? 10,
     ]
   );
-  return result.rows[0];
+  return result.rows[0]!;
 }
 
 export type UpdateProductInput = {

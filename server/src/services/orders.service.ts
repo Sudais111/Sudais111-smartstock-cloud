@@ -1,4 +1,4 @@
-﻿// src/services/orders.service.ts
+// src/services/orders.service.ts
 //
 // Orders use a multi-step transaction:
 //   1) lock & validate each product (FOR UPDATE, stock check)
@@ -101,7 +101,7 @@ export async function getOrderById(id: number): Promise<OrderWithItems | null> {
     [id]
   );
 
-  return { ...orderResult.rows[0], items: itemsResult.rows };
+  return { ...orderResult.rows[0]!, items: itemsResult.rows };
 }
 
 export async function createOrder(
@@ -170,7 +170,7 @@ export async function createOrder(
        RETURNING order_id, customer_id, order_date, status, notes`,
       [input.customer_id, input.notes ?? null]
     );
-    const order = orderRes.rows[0];
+    const order = orderRes.rows[0]!;
 
     // 5. Insert order_items + deduct stock + append OUT movements.
     const items: OrderItem[] = [];
@@ -183,7 +183,7 @@ export async function createOrder(
          RETURNING order_item_id, order_id, product_id, quantity, unit_price`,
         [order.order_id, item.product_id, item.quantity, p.price]
       );
-      items.push(itemRes.rows[0]);
+      items.push(itemRes.rows[0]!);
 
       await client.query(
         `UPDATE products
@@ -235,7 +235,7 @@ export async function updateOrderStatus(
     if (curRes.rowCount === 0) {
       throw new OrderNotFoundError();
     }
-    const current = curRes.rows[0].status;
+    const current = curRes.rows[0]!.status;
     if (!ALLOWED_TRANSITIONS[current].includes(newStatus)) {
       throw new InvalidStatusTransitionError(current, newStatus);
     }
@@ -247,7 +247,7 @@ export async function updateOrderStatus(
       [newStatus, id]
     );
     await client.query("COMMIT");
-    return updRes.rows[0];
+    return updRes.rows[0]!;
   } catch (err) {
     await client.query("ROLLBACK").catch(() => {});
     throw err;

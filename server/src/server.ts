@@ -1,4 +1,4 @@
-﻿// src/server.ts
+// src/server.ts
 //
 // The real entry point:
 //   1. Load .env
@@ -16,8 +16,8 @@ async function main() {
 
   const app = createApp();
 
-  const server = app.listen(PORT, () => {
-    console.log("SmartStock API listening on http://localhost:" + PORT);
+  const server = app.listen(PORT, "0.0.0.0", () => {
+    console.log("SmartStock API listening on http://0.0.0.0:" + PORT);
   });
 
   const shutdown = async (signal: string) => {
